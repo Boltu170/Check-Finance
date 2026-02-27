@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOD010837 — Self-Marking Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:    #0f1117;
+    --paper:  #f7f5f0;
+    --cream:  #edeae2;
+    --accent: #2d5a8e;
+    --gold:   #b8860b;
+    --red:    #c0392b;
+    --green:  #1a6b3c;
+    --border: #ccc8bc;
+    --radius: 10px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+  .site-header {
+    background: var(--ink);
+    color: white;
+    padding: 28px 24px 22px;
+    text-align: center;
+    border-bottom: 4px solid var(--gold);
+  }
+  .site-header .institution {
+    font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase;
+    color: rgba(255,255,255,0.5); margin-bottom: 6px;
+  }
+  .site-header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.4rem, 4vw, 2rem); color: white; line-height: 1.2;
+  }
+  .site-header .module { font-size: 0.82rem; color: rgba(255,255,255,0.55); margin-top: 6px; }
+
+/* LOCK */
+#lockScreen { max-width: 420px; margin: 80px auto; padding: 0 20px; text-align: center; }
+.lock-card {
+background: white; border: 2px solid var(–border);
+border-radius: 14px; padding: 40px 32px;
+box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+}
+.lock-icon { font-size: 2.5rem; margin-bottom: 16px; }
+.lock-card h2 { font-family: ‘DM Serif Display’, serif; font-size: 1.4rem; margin-bottom: 8px; }
+.lock-card p  { font-size: 0.9rem; color: #666; margin-bottom: 18px; line-height: 1.6; }
+.lock-notice {
+background: #fffbea; border: 1px solid #e6c96a;
+border-radius: 8px; padding: 10px 14px;
+font-size: 0.82rem; color: #7c5c00;
+margin-bottom: 20px; text-align: left; line-height: 1.5;
+}
+.lock-card input {
+width: 100%; padding: 13px 16px;
+border: 2px solid var(–border); border-radius: var(–radius);
+font-size: 1.1rem; font-family: ‘DM Sans’, sans-serif;
+text-align: center; letter-spacing: 3px; outline: none;
+transition: border-color 0.2s; margin-bottom: 14px;
+}
+.lock-card input:focus { border-color: var(–accent); }
+.lock-card input.shake { animation: shake 0.4s ease; border-color: var(–red); }
+@keyframes shake {
+0%,100% { transform: translateX(0); }
+20%,60%  { transform: translateX(-8px); }
+40%,80%  { transform: translateX(8px); }
+}
+.lock-error { font-size: 0.85rem; color: var(–red); min-height: 20px; margin-bottom: 10px; }
+.version-badge {
+display: inline-block; background: var(–accent); color: white;
+font-size: 0.8rem; font-weight: 700; letter-spacing: 2px;
+text-transform: uppercase; padding: 5px 16px; border-radius: 50px; margin-bottom: 16px;
+}
+
+/* BUTTONS */
+.btn {
+display: inline-block; padding: 12px 28px; border: none;
+border-radius: var(–radius); font-family: ‘DM Sans’, sans-serif;
+font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.18s;
+}
+.btn-primary { background: var(–ink); color: white; width: 100%; }
+.btn-primary:hover { background: #2a2e3d; transform: translateY(-1px); }
+.btn-submit {
+background: var(–accent); color: white;
+padding: 15px 40px; font-size: 1rem;
+border-radius: 50px; width: 100%; max-width: 320px;
+}
+.btn-submit:hover { background: #1e4070; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(45,90,142,0.3); }
+.btn-reset {
+background: var(–cream); color: var(–ink);
+border: 2px solid var(–border); padding: 12px 32px; border-radius: 50px;
+}
+.btn-reset:hover { background: var(–border); }
+
+/* APP */
+#app { display: none; max-width: 720px; margin: 0 auto; padding: 32px 20px 40px; }
+
+/* STEPS */
+.steps { display: flex; align-items: center; justify-content: center; gap: 0; margin-bottom: 36px; }
+.step-dot { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.step-dot .dot {
+width: 32px; height: 32px; border-radius: 50%;
+border: 2px solid var(–border); background: white;
+display: flex; align-items: center; justify-content: center;
+font-size: 0.8rem; font-weight: 600; color: #999; transition: all 0.3s;
+}
+.step-dot .dot.active { border-color: var(–accent); background: var(–accent); color: white; }
+.step-dot .dot.done   { border-color: var(–green);  background: var(–green);  color: white; }
+.step-dot span        { font-size: 0.7rem; color: #999; font-weight: 500; white-space: nowrap; }
+.step-dot span.active { color: var(–accent); font-weight: 600; }
+.step-line { width: 60px; height: 2px; background: var(–border); margin: 0 4px; margin-bottom: 24px; flex-shrink: 0; }
+
+/* CARDS */
+.card {
+background: white; border: 1.5px solid var(–border);
+border-radius: 14px; padding: 28px; margin-bottom: 20px;
+box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+.card-title { font-family: ‘DM Serif Display’, serif; font-size: 1.3rem; margin-bottom: 6px; }
+.card-sub   { font-size: 0.85rem; color: #888; margin-bottom: 20px; line-height: 1.5; }
+
+.name-input {
+width: 100%; padding: 13px 16px;
+border: 2px solid var(–border); border-radius: var(–radius);
+font-size: 1rem; font-family: ‘DM Sans’, sans-serif;
+outline: none; transition: border-color 0.2s;
+}
+.name-input:focus { border-color: var(–accent); }
+
+/* QUESTIONS */
+.answer-section-title {
+font-size: 0.7rem; font-weight: 600; letter-spacing: 2px;
+text-transform: uppercase; color: var(–accent);
+margin: 20px 0 10px; border-left: 3px solid var(–accent); padding-left: 10px;
+}
+.q-row {
+display: flex; align-items: center; gap: 10px;
+padding: 8px 0; border-bottom: 1px solid var(–cream);
+}
+.q-row:last-child { border-bottom: none; }
+.q-num  { font-size: 0.8rem; font-weight: 600; color: #999; min-width: 28px; }
+.q-topic{ font-size: 0.72rem; color: #aaa; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ans-btns { display: flex; gap: 5px; }
+.ans-btn {
+width: 34px; height: 34px; border-radius: 8px;
+border: 2px solid var(–border); background: white;
+font-family: ‘DM Sans’, sans-serif; font-size: 0.85rem;
+font-weight: 700; cursor: pointer; transition: all 0.15s; color: #888;
+}
+.ans-btn:hover    { border-color: var(–accent); color: var(–accent); background: #f0f5fb; }
+.ans-btn.selected { border-color: var(–accent); background: var(–accent); color: white; }
+
+/* PROGRESS */
+.progress-wrap { margin: 16px 0 4px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 0.78rem; color: #999; margin-bottom: 6px; }
+.progress-track { height: 6px; background: var(–cream); border-radius: 10px; overflow: hidden; }
+.progress-fill  { height: 100%; background: var(–accent); border-radius: 10px; transition: width 0.3s; }
+
+.submit-area    { text-align: center; padding: 24px 0 8px; }
+.submit-warning { font-size: 0.82rem; color: var(–red); margin-top: 10px; min-height: 20px; }
+
+/* RESULTS */
+#resultsSection { display: none; }
+.score-hero {
+text-align: center; padding: 36px 20px;
+border-radius: 14px; margin-bottom: 20px; overflow: hidden;
+}
+.score-hero.excellent  { background: linear-gradient(135deg, #1a6b3c, #2d9654); color: white; }
+.score-hero.good       { background: linear-gradient(135deg, #1e4b8f, #2d6cc0); color: white; }
+.score-hero.average    { background: linear-gradient(135deg, #7c5c00, #b8860b); color: white; }
+.score-hero.needs-work { background: linear-gradient(135deg, #8b1a1a, #c0392b); color: white; }
+.score-hero .student-name { font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; opacity: 0.75; margin-bottom: 8px; }
+.score-hero .big-score    { font-family: ‘DM Serif Display’, serif; font-size: clamp(3rem,12vw,5rem); line-height: 1; margin-bottom: 4px; }
+.score-hero .out-of       { font-size: 0.9rem; opacity: 0.8; margin-bottom: 16px; }
+.score-hero .grade-label  { display: inline-block; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.35); border-radius: 50px; padding: 6px 20px; font-size: 0.85rem; font-weight: 600; }
+.score-hero .pct-bar-wrap { margin: 20px auto 0; max-width: 260px; height: 8px; background: rgba(255,255,255,0.2); border-radius: 10px; overflow: hidden; }
+.score-hero .pct-bar      { height: 100%; background: white; border-radius: 10px; transition: width 1s ease; }
+
+.breakdown-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.topic-card { background: white; border: 1.5px solid var(–border); border-radius: 10px; padding: 14px 16px; box-shadow: 0 1px 6px rgba(0,0,0,0.04); }
+.topic-card .tc-name  { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 6px; }
+.topic-card .tc-score { font-family: ‘DM Serif Display’, serif; font-size: 1.6rem; color: var(–ink); }
+.topic-card .tc-bar   { height: 4px; background: var(–cream); border-radius: 4px; margin-top: 8px; overflow: hidden; }
+.topic-card .tc-fill  { height: 100%; border-radius: 4px; transition: width 0.8s; }
+.topic-card.t-great .tc-fill { background: var(–green); }
+.topic-card.t-ok    .tc-fill { background: var(–accent); }
+.topic-card.t-weak  .tc-fill { background: var(–red); }
+
+.review-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.review-table thead tr  { background: var(–ink); color: white; }
+.review-table th { padding: 10px 12px; text-align: left; font-weight: 600; font-size: 0.78rem; }
+.review-table td { padding: 9px 12px; border-bottom: 1px solid var(–cream); }
+.review-table tr:last-child td { border-bottom: none; }
+.review-table tr.correct-row { background: #f0faf4; }
+.review-table tr.wrong-row   { background: #fdf2f2; }
+.tag-correct    { color: var(–green); font-weight: 700; font-size: 0.82rem; }
+.tag-wrong      { color: var(–red);   font-weight: 700; font-size: 0.82rem; }
+.correct-ans    { color: var(–green); font-weight: 700; }
+.your-ans-wrong { color: var(–red);   font-weight: 700; }
+
+.results-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; padding-top: 8px; }
+
+@media (max-width: 500px) {
+.card { padding: 20px 16px; }
+.q-topic { display: none; }
+.step-line { width: 30px; }
+}
+@media print {
+.site-header, .steps, .results-actions { display: none !important; }
+#resultsSection { display: block !important; }
+.score-hero { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+
+</head>
+<body>
+
+<header class="site-header">
+  <div class="institution">Anglia Ruskin University · Faculty of Business &amp; Law</div>
+  <h1>Self-Marking Answer Checker</h1>
+  <div class="module">MOD010837 — Financial Environment and Analysis</div>
+</header>
+
+<!-- LOCK SCREEN -->
+
+<div id="lockScreen">
+  <div class="lock-card">
+    <div class="lock-icon">🔒</div>
+    <h2>Student Access</h2>
+    <p>Enter the password your lecturer gave you. Each test version has its <strong>own unique password</strong>.</p>
+    <div class="lock-notice">
+      ⚠️ Your password only unlocks <strong>your</strong> test version. You cannot view answers for other versions.
+    </div>
+    <input type="password" id="passwordInput" placeholder="Enter your password" maxlength="30"
+           onkeydown="if(event.key==='Enter') checkPassword()">
+    <div class="lock-error" id="lockError"></div>
+    <button class="btn btn-primary" onclick="checkPassword()">Enter →</button>
+  </div>
+</div>
+
+<!-- APP -->
+
+<div id="app">
+  <div class="steps">
+    <div class="step-dot"><div class="dot active" id="dot1">1</div><span id="lbl1" class="active">Your Name</span></div>
+    <div class="step-line"></div>
+    <div class="step-dot"><div class="dot" id="dot2">2</div><span id="lbl2">Answers</span></div>
+    <div class="step-line"></div>
+    <div class="step-dot"><div class="dot" id="dot3">3</div><span id="lbl3">Results</span></div>
+  </div>
+
+  <!-- STEP 1 -->
+
+  <div id="step1">
+    <div class="card">
+      <div class="card-title">Welcome</div>
+      <div class="card-sub" id="welcomeSub"></div>
+      <div class="version-badge" id="versionBadge"></div>
+      <br>
+      <label style="font-size:0.85rem;font-weight:600;display:block;margin-bottom:8px;">Your Full Name</label>
+      <input class="name-input" id="studentName" type="text" placeholder="e.g. Sarah Johnson" maxlength="60">
+    </div>
+    <div style="text-align:center;padding:8px 0 0;">
+      <button class="btn btn-submit" onclick="goToStep2()">Continue to Questions →</button>
+      <div class="submit-warning" id="step1Warning"></div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+
+  <div id="step2" style="display:none;">
+    <div class="card">
+      <div class="card-title">Enter Your Answers</div>
+      <div class="card-sub">Select A, B, C or D for each question exactly as written on your answer sheet.</div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Progress</span><span id="progressCount">0 / 25</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div id="questionsContainer"></div>
+    <div class="submit-area">
+      <button class="btn btn-submit" onclick="submitAnswers()">Submit &amp; See My Results →</button>
+      <div class="submit-warning" id="step2Warning"></div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+
+  <div id="resultsSection">
+    <div class="score-hero" id="scoreHero">
+      <div class="student-name" id="heroName"></div>
+      <div class="big-score"   id="heroScore"></div>
+      <div class="out-of"      id="heroOutOf"></div>
+      <div class="grade-label" id="heroGrade"></div>
+      <div class="pct-bar-wrap"><div class="pct-bar" id="heroPctBar" style="width:0%"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Next Steps</div>
+      <div class="card-sub">Your score has been recorded. Please take a screenshot or note your result. Speak to your lecturer if you have questions about your performance.</div>
+      <div style="background:var(--cream);border-radius:10px;padding:16px 18px;font-size:0.88rem;color:#555;line-height:1.7;">
+        📌 &nbsp;Detailed feedback will be provided by your lecturer in class.<br>
+        📌 &nbsp;Review your lecture slides and materials to identify areas for improvement.
+      </div>
+    </div>
+    <div class="results-actions">
+      <button class="btn btn-submit" style="max-width:220px;" onclick="window.print()">🖨 Print / Save Results</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── PASSWORDS — one per version ─────────────────────────────────────────
+// Change these values if you want different passwords, then re-upload
+const PASSWORDS = {
+  "ratios2025":  "A",
+  "finance2025": "B",
+  "digital2025": "C",
+};
+
+// ── ANSWER KEYS ───────────────────────────────────────────────────────────
+const ANSWER_KEYS = {
+  A: ["C","A","D","B","C","A","D","B","C","A","D","B","A","C","D","B","A","C","D","B","A","D","B","C","A"],
+  B: ["B","D","A","C","D","B","A","C","D","B","A","C","D","B","A","C","D","A","B","C","D","A","C","B","D"],
+  C: ["D","C","A","C","A","B","D","C","D","B","C","A","D","B","C","A","D","B","C","A","D","C","B","A","D"],
+};
+
+const TOPIC_NAMES = [
+  "Financial Ratios","Financial Ratios","Financial Ratios","Financial Ratios","Financial Ratios",
+  "Financial Statements","Financial Statements","Financial Statements","Financial Statements","Financial Statements",
+  "ESG & Sustainability","ESG & Sustainability","ESG & Sustainability","ESG & Sustainability","ESG & Sustainability",
+  "Digital Transformation","Digital Transformation","Digital Transformation","Digital Transformation","Digital Transformation",
+  "Financial Data Sources","Financial Data Sources","Financial Data Sources","Financial Data Sources","Financial Data Sources",
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────
+let lockedVersion = null;
+let userAnswers   = new Array(25).fill(null);
+
+// ── PASSWORD CHECK ────────────────────────────────────────────────────────
+function checkPassword() {
+  const val = document.getElementById("passwordInput").value.trim().toLowerCase();
+  const inp = document.getElementById("passwordInput");
+  const err = document.getElementById("lockError");
+
+  if (PASSWORDS[val]) {
+    lockedVersion = PASSWORDS[val];
+    document.getElementById("lockScreen").style.display = "none";
+    document.getElementById("app").style.display = "block";
+    document.getElementById("versionBadge").textContent = "Test Version " + lockedVersion + " — Locked";
+    document.getElementById("welcomeSub").textContent =
+      "You are logged in for Test Version " + lockedVersion + ". " +
+      "This page will only mark Version " + lockedVersion + " answers. " +
+      "Enter your full name below to get started.";
+  } else {
+    inp.classList.remove("shake");
+    void inp.offsetWidth;
+    inp.classList.add("shake");
+    err.textContent = "Incorrect password. Please check with your lecturer.";
+    inp.value = "";
+    setTimeout(() => err.textContent = "", 3500);
+  }
+}
+
+// ── STEP 1 ────────────────────────────────────────────────────────────────
+function goToStep2() {
+  const name = document.getElementById("studentName").value.trim();
+  const warn = document.getElementById("step1Warning");
+  if (!name) { warn.textContent = "Please enter your full name before continuing."; return; }
+  warn.textContent = "";
+  document.getElementById("step1").style.display = "none";
+  document.getElementById("step2").style.display = "block";
+  setStep(2);
+  buildQuestions();
+}
+
+// ── BUILD QUESTIONS ───────────────────────────────────────────────────────
+function buildQuestions() {
+  const container  = document.getElementById("questionsContainer");
+  container.innerHTML = "";
+  const uniqueTopics = [...new Set(TOPIC_NAMES)];
+
+  uniqueTopics.forEach(topic => {
+    const indices = TOPIC_NAMES.reduce((arr, t, i) => { if (t === topic) arr.push(i); return arr; }, []);
+    const sec = document.createElement("div");
+    sec.className = "card";
+    sec.innerHTML = `<div class="answer-section-title">${topic}</div>`;
+    indices.forEach(i => {
+      const row = document.createElement("div");
+      row.className = "q-row";
+      row.innerHTML = `
+        <span class="q-num">Q${i+1}</span>
+        <span class="q-topic">${topic}</span>
+        <div class="ans-btns" id="btns-${i}">
+          ${["A","B","C","D"].map(l =>
+            `<button class="ans-btn" onclick="selectAnswer(${i},'${l}',this)">${l}</button>`
+          ).join("")}
+        </div>`;
+      sec.appendChild(row);
+    });
+    container.appendChild(sec);
+  });
+  updateProgress();
+}
+
+function selectAnswer(qIndex, letter, btn) {
+  userAnswers[qIndex] = letter;
+  document.querySelectorAll(`#btns-${qIndex} .ans-btn`).forEach(b => b.classList.remove("selected"));
+  btn.classList.add("selected");
+  updateProgress();
+}
+
+function updateProgress() {
+  const answered = userAnswers.filter(a => a !== null).length;
+  document.getElementById("progressCount").textContent = `${answered} / 25`;
+  document.getElementById("progressFill").style.width  = `${(answered / 25) * 100}%`;
+}
+
+// ── SUBMIT ────────────────────────────────────────────────────────────────
+function submitAnswers() {
+  const unanswered = userAnswers.reduce((arr, a, i) => { if (!a) arr.push(i + 1); return arr; }, []);
+  const warn = document.getElementById("step2Warning");
+  if (unanswered.length) {
+    warn.textContent = `Please answer all 25 questions. Still missing: Q${unanswered.slice(0,6).join(", ")}${unanswered.length > 6 ? "…" : ""}`;
+    return;
+  }
+  warn.textContent = "";
+  showResults();
+}
+
+// ── RESULTS ───────────────────────────────────────────────────────────────
+function showResults() {
+  document.getElementById("step2").style.display = "none";
+  document.getElementById("resultsSection").style.display = "block";
+  setStep(3);
+
+  const key  = ANSWER_KEYS[lockedVersion];
+  const name = document.getElementById("studentName").value.trim();
+
+  let correct = 0;
+  userAnswers.forEach((a, i) => { if (a === key[i]) correct++; });
+  const pct = Math.round((correct / 25) * 100);
+
+  // Hero
+  const hero = document.getElementById("scoreHero");
+  hero.className = "score-hero " + (pct >= 80 ? "excellent" : pct >= 60 ? "good" : pct >= 40 ? "average" : "needs-work");
+  document.getElementById("heroName").textContent  = name;
+  document.getElementById("heroScore").textContent = correct;
+  document.getElementById("heroOutOf").textContent = `out of 25  ·  Test Version ${lockedVersion}  ·  ${pct}%`;
+  document.getElementById("heroGrade").textContent =
+    pct >= 80 ? "🎉 Excellent — Well Done!" :
+    pct >= 60 ? "👍 Good — Keep Revising" :
+    pct >= 40 ? "📚 Average — Review Key Topics" :
+                "⚠️ Needs Work — See Your Lecturer";
+  setTimeout(() => { document.getElementById("heroPctBar").style.width = pct + "%"; }, 150);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────
+function setStep(n) {
+  [1, 2, 3].forEach(i => {
+    const d = document.getElementById(`dot${i}`);
+    const l = document.getElementById(`lbl${i}`);
+    d.className   = "dot" + (i < n ? " done" : i === n ? " active" : "");
+    l.className   = i === n ? "active" : "";
+    d.textContent = i < n ? "✓" : i;
+  });
+}
+
+function resetToStep1() {
+  userAnswers = new Array(25).fill(null);
+  document.getElementById("studentName").value = "";
+  document.getElementById("resultsSection").style.display = "none";
+  document.getElementById("step2").style.display = "none";
+  document.getElementById("step1").style.display = "block";
+  setStep(1);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+</script>
+
+</body>
+</html>
